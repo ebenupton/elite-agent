@@ -6,12 +6,13 @@
   core](https://github.com/kieranhj/esp32-beeb) (the emulator on the Presto and in `run_sim`) and the C player from `cplayer/`,
   stepped as `run_sim`'s `step()` is: the player decides on this frame's RAM, the keys due go to the machine, and the machine
   runs 40,000 cycles ([core_wasm.c](core_wasm.c), [player_wasm.c](player_wasm.c), [core.js](core.js)).
-- **Pinned:** the site ships the committed `core.wasm`, and `build_site.sh` checks its hash. This fork builds it with
+- **Pinned:** the site ships the committed `core.wasm` (and `cpc/cpc.wasm`, the CPC's), and `build_site.sh` checks their hashes. This fork builds it with
   [tube/build.sh](tube/build.sh) (clang's wasm32-wasi target from the WASI SDK, and the emulator's source from
   `scripts/fetch-emulator.sh`). A new pin means flying the careers in [STARTS.md](STARTS.md) again.
-- **Four games**, the `.games` selector or `?game=`: `tube` (the default: Solid Elite on a Master with a 6502 Second
+- **Five games**, the `.games` selector or `?game=`: `tube` (the default: Solid Elite on a Master with a 6502 Second
   Processor, [tube/README.md](tube/README.md)), `electron` (Solid Elite for the Acorn Electron, [electron/README.md](electron/README.md)),
-  `modelb` (Solid Elite for the BBC Micro, on a Model B, [modelb/README.md](modelb/README.md)) and `solid` ("Master": Solid Elite on the Master).
+  `modelb` (Solid Elite for the BBC Micro, on a Model B, [modelb/README.md](modelb/README.md)), `solid` ("Master": Solid Elite on the
+  Master) and `cpc` ("Amstrad CPC": Solid Elite for the Amstrad CPC 6128, [cpc/README.md](cpc/README.md)).
   (`flicker`, Mark Moxon's flicker-free Master Elite, is still pinned and tested but no longer offered on the page.)
 - **Elite and the ROMs** are fetched by the browser at the commits in [pins.json](pins.json), the one place for them: each
   game's disc from its repository (and the Electron's DFS from its game's), the Master's MOS 3.20 ROMs from beebjit's
@@ -19,6 +20,11 @@
   This site serves none of them.
 - **The Acorn Electron** (`?game=electron`): Solid Elite for the Electron on an emulated Electron with a Plus 3 and sideways
   RAM, in the same `core.wasm` ([electron/README.md](electron/README.md)).
+- **The Amstrad CPC 6128** (`?game=cpc`): Solid Elite for the CPC on floooh's chips CPC 6128 (zlib), built as a WebAssembly
+  core in this fork's fork of chips (`scripts/fetch-chips.sh`), with the player, in its own file, [cpc/cpc.wasm](cpc/cpc.wasm)
+  ([cpc/build.sh](cpc/build.sh)), which the page loads in place of `core.wasm`; a career on it is the game's own agent
+  harness's (cpca), byte for byte ([cpc/README.md](cpc/README.md)). Its ROMs (Amstrad's, distributed with their permission for
+  emulators) from Caprice32's repository, pinned. No save kept for it yet.
 - **The BBC Model B** (`?game=modelb`): Solid Elite for the BBC Micro on Kieran Connell's Master core built as a Model B (MOS
   1.20, a 1770 DFS, sideways RAM), in the same `core.wasm`, checked against jsbeeb ([modelb/README.md](modelb/README.md)).
 - **The panel** is the film's, drawn on a canvas in the film's own 1920x1080 frame ([src/panel.js](src/panel.js)): the clock,
@@ -39,7 +45,7 @@ Build: `web/build_site.sh` (Node 22) writes `web/_site`; the `pages` workflow pu
 
 Headless: [run_core.mjs](run_core.mjs), or [tools/fly.sh](tools/fly.sh) for a career and its row in [STARTS.md](STARTS.md).
 [tools/visit.mjs](tools/visit.mjs) flies the page in a real browser and reports its journal's hash (`?check=` for further).
-`node tests/games.mjs` flies each of the five games for 10 game minutes in Node, in Curious and Fair mode and drawing every 7th
+`node tests/games.mjs` flies each of the six games for 10 game minutes in Node, in Curious and Fair mode and drawing every 7th
 frame, and checks each journal's hash and each disc's against [pins.json](pins.json); the page checks a visitor's machine
 against the same hashes at 10 game minutes (the JS console says whether it matches).
 
@@ -58,10 +64,11 @@ commit changes:
        node web/electron/gen-ev.mjs <clone>/3-assembled-output          # modelb or electron: cplayer/elite_ver_mb.h, _elk.h
        node web/tools/gen-solid.mjs solid <solid-elite-bbc-master clone>             # cplayer/elite_ver_solid.h
        node web/tools/gen-solid.mjs tube <solid-elite-6502-second-processor clone>   # after sh master/build.sh && sh tube/build.sh
+       node web/cpc/gen-ev.mjs <solid-elite-cpc clone>/build/out        # cplayer/elite_ver_cpc.h (web/cpc/README.md)
 
    (`flicker`, Mark Moxon's disc, has a hand-written table and is not re-pinned.)
 3. Rebuild the core and pin it: `WASI_SDK=<wasi-sdk> web/tube/build.sh`, then `shasum -a 256 web/core.wasm > web/core.wasm.sha256`
-   (in `web/`).
+   (in `web/`). For the CPC, `WASI_SDK=<wasi-sdk> web/cpc/build.sh` and `shasum -a 256 cpc.wasm > cpc.wasm.sha256` (in `web/cpc/`).
 4. `node tests/games.mjs --update` (JOBS=3 to fly three at once): every game's 10-minute journals and disc hash into
    `pins.json`. Read the careers' logs it prints: the agent should launch, trade, jump and dock in each.
 5. `web/build_site.sh`, and `node web/tools/visit.mjs` with `QUERY=?game=<game>` for each game: the page's journal must be

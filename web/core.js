@@ -5,7 +5,9 @@ export class Core {
     /** bytes: core.wasm; roms: 8 of 16 KB (the MOS, then slots 9 to 15); disc: an .ssd; hooks: { log(level, line), note(json),
      *  tubeRom: the 6502 Second Processor's 2 KB client ROM, to attach one (Solid Elite's Tube version),
      *  electron: an Acorn Electron instead of the Master, roms then its 3 of 16 KB: MOS 1.00, BASIC II, the ACP 1770 DFS,
-     *  modelb: a BBC Model B instead, roms its 3 of 16 KB: MOS 1.20, BASIC II, Acorn's 1770 DFS } */
+     *  modelb: a BBC Model B instead, roms its 3 of 16 KB: MOS 1.20, BASIC II, Acorn's 1770 DFS,
+     *  cpc: an Amstrad CPC 6128 instead (bytes: web/cpc/cpc.wasm, not core.wasm), roms its 3 of 16 KB: the OS, BASIC 1.1,
+     *  AMSDOS, and disc a .dsk; trace(kind, bytes): the CPC harness's own record, as its cpca writes it (web/cpc/compare.mjs) } */
     static async create(bytes, roms, disc, hooks = {}) {
         const c = new Core();
         const dec = new TextDecoder();
@@ -16,6 +18,7 @@ export class Core {
             analogue: (ch, v) => c.x.core_analogue(ch, v),
             log: (level, p, n) => hooks.log && hooks.log(level, str(p, n)),
             note: (p, n) => hooks.note && hooks.note(str(p, n)),
+            trace: (k, p, n) => hooks.trace && hooks.trace(k, new Uint8Array(mem.buffer, p, n)),
         };
         const { instance } = await WebAssembly.instantiate(bytes, { env, wasi_snapshot_preview1: wasiShim(() => new Uint8Array(mem.buffer)) });
         mem = instance.exports.memory;
@@ -27,6 +30,7 @@ export class Core {
         const d = put(disc);
         if (hooks.electron) c.x.core_elk_boot(table, d, disc.length);
         else if (hooks.modelb) c.x.core_mb_boot(table, d, disc.length);
+        else if (hooks.cpc) { c.x.core_cpc_boot(table, d, disc.length); if (hooks.trace) c.x.core_trace(1); }
         else c.x.core_boot(table, d, disc.length);
         if (hooks.tubeRom) c.x.core_tube(put(hooks.tubeRom));
         c.width = c.x.core_width(); c.height = c.x.core_height();

@@ -25,9 +25,9 @@ were written and measured: [wsp/README.md](wsp/README.md).
 **[The live page](https://8bitkick.cc/elite-agent/)**: the same C player, compiled to WebAssembly, flies Fair mode
 on Kieran Connell's BBC Master core, the emulator on the Presto, with the agent and the emulator together in one WebAssembly file,
 from Jameson to Elite, beside the film's panel with both networks' units lit as they decide. 1×, 2×, 4×, flat out, or ACTION for real
-time in fights and the docking's final. This fork's page has five games (`?game=`): Eben Upton's Solid Elite on the Master with
-a 6502 Second Processor (the default), on the Acorn Electron, on the BBC Micro (a Model B) and on the Master, and Mark
-Moxon's flicker-free Master Elite. Elite itself is fetched by the browser from its authors' GitHub repositories, at the commits in
+time in fights and the docking's final. This fork's page has six games (`?game=`): Eben Upton's Solid Elite on the Master with
+a 6502 Second Processor (the default), on the Acorn Electron, on the BBC Micro (a Model B), on the Master and on the Amstrad
+CPC 6128 (`?game=cpc`, on floooh's chips CPC in its own WebAssembly file), and Mark Moxon's flicker-free Master Elite. Elite itself is fetched by the browser from its authors' GitHub repositories, at the commits in
 [web/pins.json](web/pins.json) ([web/README.md](web/README.md)). Both games are flown to Elite on the page's own file: flicker-free in
 16.45 game hours, Solid in 18.34, with a whole career in a browser matching one in Node byte for byte. It's built to be the same career
 for every visitor, though so far that's been tested on one Raspberry Pi 5. [web/STARTS.md](web/STARTS.md) has the results, and
@@ -152,6 +152,14 @@ disc version to the player, keys only, with its addresses generated from the por
 the port keeps moving its state into sideways RAM, and the machine copies whatever the table puts in a bank into the view
 the player reads. Solid Elite for the BBC Micro, the Electron port's parent, runs the same way on a BBC Model B built from the
 Master core (`?game=modelb`, [web/modelb/README.md](web/modelb/README.md)), checked against jsbeeb, the game's own emulator.
+
+Solid Elite for the Amstrad CPC 6128 (Solid Elite's 6502 code compiled to the Z80, on a stock 6128) runs on floooh's
+[chips](https://github.com/floooh/chips) CPC 6128, the emulator the port is built on, as a WebAssembly core of its own
+(`web/cpc/cpc.wasm`, from this fork's [fork of chips](https://github.com/ebenupton/chips/tree/cpc-wasm); `?game=cpc`,
+[web/cpc/README.md](web/cpc/README.md)). The port keeps Solid Elite's state at the Master's addresses, so to the player it is
+Solid Elite (`EV_CPC`, its addresses generated from the port's build by `web/cpc/gen-ev.mjs`); the keys and the stick go in
+where the port reads them, as its own agent harness (cpca) has them, and a career in the browser's WebAssembly is cpca's,
+natively, byte for byte (`web/cpc/compare.mjs`).
 
 ## The player (`cplayer/`)
 

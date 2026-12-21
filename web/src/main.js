@@ -21,6 +21,9 @@ const ELK_ROMS = PINS.roms.electron;
 const ELK_DFS_KEY = "elite-agent-electron-dfs";
 // the BBC Model B's MOS 1.20, BASIC II and Acorn's 1770 DFS 2.26, from Matt Godbolt's jsbeeb, pinned (web/modelb/README.md)
 const MB_ROMS = PINS.roms.modelb;
+// the Amstrad CPC 6128's ROMs (Amstrad's, distributed with their permission for emulators): the OS and BASIC 1.1 (one 32 KB
+// image) and AMSDOS, from Caprice32's repository, pinned (web/cpc/README.md)
+const CPC_ROMS = PINS.roms.cpc;
 // the games' discs, from their repositories at the commits in pins.json
 const RAW = (pin, path) => `https://raw.githubusercontent.com/${pin.repo}/${pin.commit}/${path}`;
 const GAMES = {
@@ -35,6 +38,10 @@ const GAMES = {
         credit: "Solid Elite for the BBC Micro by Eben Upton, after Mark Moxon's source and Ian Bell and David Braben", skew: 13 },
     solid: { name: "Master",
         credit: "Solid Elite by Eben Upton, after Mark Moxon's source and Ian Bell and David Braben", skew: 13 },
+    // (Solid Elite for the Amstrad CPC 6128: Solid Elite compiled to the Z80, on floooh's chips CPC 6128 in its own
+    // WebAssembly file, web/cpc/)
+    cpc: { name: "Amstrad CPC", short: "CPC", cpc: true,
+        credit: "Solid Elite for the Amstrad CPC 6128 by Eben Upton, after Mark Moxon's source and Ian Bell and David Braben", skew: 13 },
 };
 for (const [k, g] of Object.entries(GAMES)) g.disc = RAW(PINS.games[k], PINS.games[k].disc);
 const ELK_DFS = RAW(PINS.games.electron, PINS.games.electron.dfs);
@@ -54,13 +61,15 @@ const MODE = PMODES[Q.get("mode")] ? Q.get("mode") : DEFAULT_MODE;
 // (the Electron's and the Model B's games are disc Elite's, whose commander file is its own: each kept apart; every TP from the
 // core, the player's table for the game: generated with the build's addresses)
 const COMMANDER = "BITKICK", SAVE_KEY = GAMES[GAME].electron ? "elite-agent-electron-save1" : GAMES[GAME].modelb ? "elite-agent-modelb-save1" : "elite-agent-tube-save1";
-const KEEP = !(Q.has("fresh") || Q.has("skew") || Q.has("check"));
+// (the CPC's commander files are AMSDOS's, which the page can't put on its disc yet: a fresh career each visit, no save kept)
+const KEEP = !(Q.has("fresh") || Q.has("skew") || Q.has("check") || GAMES[GAME].cpc);
 let saved = null;
 try { saved = KEEP ? JSON.parse(localStorage.getItem(SAVE_KEY) || "null") : null; } catch {}
 const OFF = saved ? saved.frame : 0;      // (the clock carries on)
 const RESUMED = !!saved;
 const SKEW = Q.has("skew") ? +Q.get("skew") : GAMES[GAME].skew;
-const CROP = { x: 128, y: 80, w: 512, h: 496 };      // the Elite screen in the core's 768x640 canvas
+const CROP = GAMES[GAME].cpc ? { x: 128, y: 10, w: 512, h: 496 }      // the Elite screen in the CPC's 768x544 (its 272 lines doubled)
+    : { x: 128, y: 80, w: 512, h: 496 };      // the Elite screen in the core's 768x640 canvas
 const HOLD = 150;                                    // adaptive: frames of real time after the action ends
 const AI_HOLD = 150;                                 // frames the network stays up after the AI last decided
 const CHECK_FRAMES = +(Q.get("check") || 30000);     // the journal hashed up to here: 10 game minutes (?check=frames for further)
@@ -177,6 +186,13 @@ async function elkDfs() {
     return rom;
 }
 
+// the CPC 6128's ROMs: the OS and BASIC 1.1 from one 32 KB image, then AMSDOS (?cpcroms=<base url> gives others)
+async function cpcRoms() {
+    const [six, amsdos] = await Promise.all(CPC_ROMS.map((u) => rom(u, "cpcroms")));
+    if (six.length !== 0x8000 || amsdos.length !== 0x4000) throw new Error("the CPC 6128's ROMs: not the sizes expected");
+    return [six.subarray(0, 0x4000), six.subarray(0x4000), amsdos];
+}
+
 async function bytes(url, what) {
     const r = await fetch(url);
     if (!r.ok) throw new Error(`${what}: ${r.status}`);
@@ -189,13 +205,15 @@ async function sha256(text) {
 
 async function main() {
     for (const id of ["chapter", "load", "save", "p-chapter", "p-load", "p-save"]) { const e = $(id); if (e) e.style.display = "none"; }
-    const ELK = !!GAMES[GAME].electron, MB = !!GAMES[GAME].modelb;
-    const by = MB ? `A BBC Model B in WebAssembly: <a href="https://github.com/kieranhj/esp32-beeb">Kieran Connell's Master core</a> (GPL-3.0) as a Model B · agent: <a href="https://github.com/8bitkick/elite-agent">8bitkick/elite-agent</a>`
+    const ELK = !!GAMES[GAME].electron, MB = !!GAMES[GAME].modelb, CPC = !!GAMES[GAME].cpc;
+    const by = CPC ? `An Amstrad CPC 6128 in WebAssembly: <a href="https://github.com/floooh/chips">floooh's chips</a> (zlib), <a href="https://github.com/ebenupton/chips/tree/cpc-wasm">built as a core</a> · agent: <a href="https://github.com/8bitkick/elite-agent">8bitkick/elite-agent</a>`
+        : MB ? `A BBC Model B in WebAssembly: <a href="https://github.com/kieranhj/esp32-beeb">Kieran Connell's Master core</a> (GPL-3.0) as a Model B · agent: <a href="https://github.com/8bitkick/elite-agent">8bitkick/elite-agent</a>`
         : ELK ? `An Acorn Electron with a Plus 3 in WebAssembly: Kieran Connell's 6502 and 1770 cores (GPL-3.0), the ULA after <a href="https://github.com/TomHarte/CLK">Clock Signal</a>'s · agent: <a href="https://github.com/8bitkick/elite-agent">8bitkick/elite-agent</a>`
         : `Emulated by <a href="https://github.com/kieranhj/esp32-beeb">Kieran Connell's Master core</a> (GPL-3.0) in WebAssembly${GAMES[GAME].tube ? `, with a 6502 Second Processor (after <a href="https://github.com/mattgodbolt/jsbeeb">jsbeeb</a>'s Tube)` : ""} · agent: <a href="https://github.com/8bitkick/elite-agent">8bitkick/elite-agent</a>`;
-    const elite = MB ? `Solid Elite for the BBC Micro by <a href="https://github.com/ebenupton/solid-elite-bbc-micro">Eben Upton</a>, after Mark Moxon's source`
+    const elite = CPC ? `Solid Elite for the Amstrad CPC 6128 by <a href="https://github.com/ebenupton/solid-elite-cpc">Eben Upton</a>, after Mark Moxon's source`
+        : MB ? `Solid Elite for the BBC Micro by <a href="https://github.com/ebenupton/solid-elite-bbc-micro">Eben Upton</a>, after Mark Moxon's source`
         : ELK ? `Solid Elite for the Acorn Electron by <a href="https://github.com/ebenupton/solid-elite-acorn-electron">Eben Upton</a>, after Mark Moxon's source` : GAME === "tube" ? `Solid Elite for the 6502 Second Processor by <a href="https://github.com/ebenupton/solid-elite-6502-second-processor">Eben Upton</a>, after Mark Moxon's source` : GAME === "solid" ? `Solid Elite by <a href="https://github.com/ebenupton/solid-elite-bbc-master">Eben Upton</a>, after Mark Moxon's source` : `flicker-free disc from <a href="https://github.com/markmoxon/elite-source-code-bbc-master">Mark Moxon</a>`;
-    for (const id of ["credit", "p-credit"]) { const c = $(id); if (c) c.innerHTML = `<b>Acornsoft Elite</b>, ${ELK ? "Acorn Electron" : MB ? "BBC Micro Model B" : "BBC Master"}${GAMES[GAME].tube ? " with a 6502 Second Processor" : ""} · Elite © Ian Bell and David Braben · ${elite}<br>${by}`; }
+    for (const id of ["credit", "p-credit"]) { const c = $(id); if (c) c.innerHTML = `<b>Acornsoft Elite</b>, ${CPC ? "Amstrad CPC 6128" : ELK ? "Acorn Electron" : MB ? "BBC Micro Model B" : "BBC Master"}${GAMES[GAME].tube ? " with a 6502 Second Processor" : ""} · Elite © Ian Bell and David Braben · ${elite}<br>${by}`; }
     const NOTE = {
         optimal: "Optimal mode: the agent reads the game's RAM. Its fights are flown by the interceptor, a network written for points a minute; the docking by the docking network.",
         fair: "Fair mode: the agent sees only what a player can see on the screen. Fights and docking are flown by two AI models, dogfights 8 KB, docking 1.5 KB, written after MIT CSAIL's Sparks of Weight-Space Programming.",
@@ -235,9 +253,9 @@ async function main() {
     loading(0.05, "Loading the machine, its ROMs and Elite's disc…");
     const [panelData, galaxies, wasm, disc, tubeRom, ...roms] = await Promise.all([
         fetch(`panel.json?v=${V}`).then((r) => r.json()), fetch(`galaxies.json?v=${V}`).then((r) => r.json()),
-        bytes(`core.wasm?v=${V}`, "the machine"), bytes(Q.get("disc") || GAMES[GAME].disc, "Elite's disc"),
+        bytes(CPC ? `cpc.wasm?v=${V}` : `core.wasm?v=${V}`, "the machine"), bytes(Q.get("disc") || GAMES[GAME].disc, "Elite's disc"),
         GAMES[GAME].tube ? bytes(Q.get("tuberom") || TUBE_ROM, "the Second Processor's ROM") : null,
-        ...(ELK ? [...ELK_ROMS.map((u) => rom(u, "elkroms")), elkDfs()] : MB ? MB_ROMS.map((u) => rom(u, "mbroms")) : ROMS.map((u) => rom(u, "roms"))),
+        ...(CPC ? [cpcRoms()] : ELK ? [...ELK_ROMS.map((u) => rom(u, "elkroms")), elkDfs()] : MB ? MB_ROMS.map((u) => rom(u, "mbroms")) : ROMS.map((u) => rom(u, "roms"))),
     ]);
     const gh = new Image(); gh.src = "gh.png";
     const panel = new Panel($("panel"), panelData, galaxies, gh);
@@ -282,9 +300,10 @@ async function main() {
             career: { tally: e.tally, cash: e.cash, system: s.system, visits: s.visits, kills: s.kills, stars: s.stars, docks: s.docks, deaths: s.deaths } };
         try { localStorage.setItem(SAVE_KEY, JSON.stringify(saved)); } catch {}
     };
+    if (CPC) roms.splice(0, 1, ...roms[0]);      // (the OS, BASIC and AMSDOS, 16 KB each)
     const startDisc = RESUMED ? addFile(disc, COMMANDER, "E", Uint8Array.from(atob(saved.data), (c) => c.charCodeAt(0))) : disc;
     const core = await Core.create(wasm, roms, startDisc, {
-        tubeRom, electron: ELK, modelb: MB,
+        tubeRom, electron: ELK, modelb: MB, cpc: CPC,
         log: (level, line) => {
             if (level !== 0) return;
             const f = core.frameNo;
@@ -308,7 +327,7 @@ async function main() {
             else if (e.event === "rank" && e.rank === "Elite" && !s.elite) { s.elite = f; flash(`ELITE after ${(f / 180000).toFixed(2)} game hours`, 0); }
         },
     });
-    loading(0.5, ELK ? "Booting the Acorn Electron, loading Elite from its Plus 3…" : MB ? "Booting the BBC Model B and loading Elite…" : GAMES[GAME].tube ? "Booting the BBC Master and its Second Processor, loading Elite…" : "Booting the BBC Master and loading Elite…");
+    loading(0.5, CPC ? "Booting the Amstrad CPC 6128: Elite loads in about 45 s of its time…" : ELK ? "Booting the Acorn Electron, loading Elite from its Plus 3…" : MB ? "Booting the BBC Model B and loading Elite…" : GAMES[GAME].tube ? "Booting the BBC Master and its Second Processor, loading Elite…" : "Booting the BBC Master and loading Elite…");
     await new Promise((r) => setTimeout(r, 30));
     core.name = COMMANDER;
     if (!core.start(SKEW, PMODES[MODE].n)) throw new Error("no Elite the player knows on this disc");
@@ -448,7 +467,7 @@ async function main() {
         const q = new URLSearchParams(); if (GAME !== DEFAULT_GAME) q.set("game", GAME); if (MODE !== DEFAULT_MODE) q.set("mode", MODE);
         const to = q.toString() ? "?" + q.toString() : ""; if (location.search === to) location.reload(); else location.search = to;
     };
-    for (const id of ["deadly", "p-deadly"]) { const b = $(id); if (b) { b.onclick = deadly; if (ELK || MB) b.style.display = "none"; } }     // (a Master save)
+    for (const id of ["deadly", "p-deadly"]) { const b = $(id); if (b) { b.onclick = deadly; if (ELK || MB || CPC) b.style.display = "none"; } }     // (a Master save; the CPC keeps none yet)
     const toggleSound = () => {
         if (!sound.ctx) sound.ctx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 31250 });
         sound.ctx.resume();

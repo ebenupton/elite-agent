@@ -32,6 +32,7 @@ presto/build.log
 cplayer/.beebjit-obj/
 presto/app/build/
 rp2350-bbc-micro/
+/chips
 
 # fight recordings, careers and lab output
 /fights*/
@@ -61,3 +62,4 @@ web/core.dev.wasm
 web/tube/build/
 web/electron/build/
 web/modelb/build/
+web/cpc/build/

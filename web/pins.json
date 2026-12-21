@@ -51,6 +51,16 @@
         "curious": "6126e812da8ba073b21f6e12ef9de138cf75c934be65f93d4f61429bff51081c",
         "fair": "0b26a3a3214c5980cd2efff2f111b813802c49247e632277294799d928950980"
       }
+    },
+    "cpc": {
+      "repo": "ebenupton/solid-elite-cpc",
+      "commit": "73ea7e46cdc2ef7da740d0842b7305eefc941ab2",
+      "disc": "solid-elite-cpc.dsk",
+      "sha256": "3abe51d54dcfa6fe71134a9b52bd9cb56526f158f6b64371658996ad4c2e970d",
+      "journal": {
+        "curious": "567402c9113ab4f8199301e156e9d90939f3874e4057701aa28fd16c9b3156fe",
+        "fair": "32606b83d11d7f03e9c0de7f7424686688afda1228fadbf9a0d010212affddff"
+      }
     }
   },
   "roms": {
@@ -75,6 +85,10 @@
       "https://raw.githubusercontent.com/mattgodbolt/jsbeeb/4a83d430a15035570d17c36ccd1403c4499aabcb/public/roms/os.rom",
       "https://raw.githubusercontent.com/mattgodbolt/jsbeeb/4a83d430a15035570d17c36ccd1403c4499aabcb/public/roms/BASIC.ROM",
       "https://raw.githubusercontent.com/mattgodbolt/jsbeeb/4a83d430a15035570d17c36ccd1403c4499aabcb/public/roms/b1770/dfs1770.rom"
+    ],
+    "cpc": [
+      "https://raw.githubusercontent.com/ColinPitrat/caprice32/5fb4644f79ab53b04b36d3492f5c766684d8ecef/rom/cpc6128.rom",
+      "https://raw.githubusercontent.com/ColinPitrat/caprice32/5fb4644f79ab53b04b36d3492f5c766684d8ecef/rom/amsdos.rom"
     ]
   }
 }

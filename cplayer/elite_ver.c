@@ -73,6 +73,10 @@ static const elite_ver_t ELK = EV_ELK_INIT;
 // (web/electron/gen-ev.mjs), its view made by web/modelb/modelb.c.
 #include "elite_ver_mb.h"
 static const elite_ver_t MB = EV_MB_INIT;
+// Solid Elite for the Amstrad CPC 6128 (web/cpc): its addresses in the view web/cpc/core_cpc.c gives, generated from its
+// build (web/cpc/gen-ev.mjs)
+#include "elite_ver_cpc.h"
+static const elite_ver_t CPC = EV_CPC_INIT;
 
 // Recognising them: FNV-1a hashes of 256-byte stretches of code (and the disc version's text tokens)
 // that nothing writes to, from Moxon's assembled binaries, checked on the machines
@@ -118,6 +122,12 @@ static int is_mb(const uint8_t *ram)
     return fnv(ram + EV_MB_SIG_D_AT, 32) == EV_MB_SIG_D || fnv(ram + EV_MB_SIG_F_AT, 32) == EV_MB_SIG_F;
 }
 
+static int is_cpc(const uint8_t *ram)
+{
+    // the port's code in low RAM, which the view has as the machine does
+    return fnv(ram + EV_CPC_SIG_AT, 256) == EV_CPC_SIG;
+}
+
 int elite_detect(int model, const uint8_t *ram)
 {
     if (g_ev.id != EV_NONE) return g_ev.id;
@@ -125,6 +135,7 @@ int elite_detect(int model, const uint8_t *ram)
     if ((model == EV_MODEL_MASTER_128 || model == EV_MODEL_UNKNOWN) && is_master(ram)) g_ev = MASTER;
     else if ((model == EV_MODEL_MASTER_128 || model == EV_MODEL_UNKNOWN) && is_solid(ram)) g_ev = SOLID;
     else if ((model == EV_MODEL_MASTER_128 || model == EV_MODEL_UNKNOWN) && is_tube(ram)) g_ev = TUBE;
+    else if ((model == EV_MODEL_MASTER_128 || model == EV_MODEL_UNKNOWN) && is_cpc(ram)) g_ev = CPC;
     else if (model == EV_MODEL_BBC_B && is_mb(ram)) g_ev = MB;
     else if ((model == EV_MODEL_BBC_B || model == EV_MODEL_UNKNOWN) && is_disc(ram)) g_ev = DISC;
     else if (model == EV_MODEL_ELECTRON && is_elk(ram)) g_ev = ELK;
@@ -140,7 +151,7 @@ void elite_forget(void) { memset(&g_ev, 0, sizeof g_ev); g_zp_held = 0; g_view_l
 void elite_zp_frame(const uint8_t *ram)
 {
     static uint8_t view, since;
-    if (g_ev.id != EV_SOLID && g_ev.id != EV_TUBE) { g_zp_held = 0; g_view_latch = -1; return; }
+    if (g_ev.id != EV_SOLID && g_ev.id != EV_TUBE && g_ev.id != EV_CPC) { g_zp_held = 0; g_view_latch = -1; return; }
     // (the briefings, BRIEF, PAUSE and PAS1, draw their Constrictor as one of the renderer's frames, with QQ11 0
     // while it's recorded and drawn and the view put back after (its LL9B): caught then, the player saw no
     // briefing and waited for the status screen. So a 0 within 75 frames of a 13 or a 1, with the briefing's
@@ -152,6 +163,10 @@ void elite_zp_frame(const uint8_t *ram)
     else view = 0;
     g_view_latch = q == 0 && view ? view : -1;
     if (g_ev.id == EV_TUBE) { g_zp_held = 0; return; }     // (the machine gives the game's zero page: TUBE above)
+    // (the CPC's frame layer keeps its own scratch out of the game's zero page, &E4-&FC, but for nine words it keeps on the
+    // Z80 stack (&06, &0F, &12, &14, &1E, &20, &22, &24, &26: none the player reads but XC and YC); its &F4 is dead, so no
+    // bank tells: the view's zero page is taken as the game's)
+    if (g_ev.id == EV_CPC) { g_zp_held = 0; return; }
     // (&F4 always matches ROMSEL: the frame layer is bank 6, the rasteriser bank 5 or &85 (ANDY over 5); the game is
     // bank 4, or 7 for its cold pass (the docked screens, the launch, hyperspace, the title). Bank 7 is also the beach
     // ball's meridian window, which the frame pages in to draw the planet (&10-&27 borrowed, and the frame's &D2-&E1)
