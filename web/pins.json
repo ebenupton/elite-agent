@@ -3,33 +3,33 @@
   "games": {
     "tube": {
       "repo": "ebenupton/solid-elite-6502-second-processor",
-      "commit": "77a37b3bd6b042674c10b50b173312bdcd737ce7",
+      "commit": "f40b8a832c4fd0e493ba8027e85603b6bfe48656",
       "disc": "solid-elite-tube.ssd",
-      "sha256": "9a851110dd0103ad70bd74f6db50bb2c7da5addc37a05238e9b9bd5209f49337",
+      "sha256": "4c6588b1d9b4071b5213eba70ac05ba3c4e2a0ad617257f0e3a886d35a8878c3",
       "journal": {
-        "curious": "215c393fe714ee2e075bf48f01f5cf9b94dfdb5cffa2b0f7215625b36d28762a",
-        "fair": "969401a0e3907cbf588a7b5eae0961a3e111ab4fb421189646b47d0c5d063dde"
+        "curious": "2c702f35867bc12d615d3dd03ec0033deb3a4b851a400ac94c64f3a5ca6b2cc9",
+        "fair": "4e4e0ddac9500b91706a20d95b6a6bbb5db0b09c4ae4a0bdf1eee8d44e2b7e2f"
       }
     },
     "electron": {
       "repo": "ebenupton/solid-elite-acorn-electron",
-      "commit": "fb5dc2eda5de802f84dec75f80b9fda194914edc",
+      "commit": "6fba23bcc2dab2f1ec3f67852a577a92d6505530",
       "disc": "solid-elite-acorn-electron.ssd",
       "dfs": "roms/DFS-1770-2.20.rom",
-      "sha256": "e717fda8c6884ac67d2733bd1c8de65a7e41c2b7b2254c3f0ff5ea9aa67f1c6c",
+      "sha256": "2e446496dc33093b31b8905b6d06f8939ecba4ba810545f36657222c0a091c0e",
       "journal": {
-        "curious": "62723c25556ea6e55b7e28b4e6c9c4210d4a80c7292a03ef838613da65e86b25",
-        "fair": "617867959953ca5e69b85592b53b6e780acec4523873aba170f50348dc33b44a"
+        "curious": "c4ae339dfc5bb21fe6e9e31e936b88848785de53d7a4fb01c378124c2a6ff67b",
+        "fair": "e4b59b38e4b3ba9256abf3bc793e34c18a75bf20dc41c0d4e4b2aa1d32e2ef3e"
       }
     },
     "modelb": {
       "repo": "ebenupton/solid-elite-bbc-micro",
-      "commit": "b4b51aa99f32496438b234680503752b9fa8fff9",
+      "commit": "990299626d23ff9e7c5952bc570ee6fb56cca81a",
       "disc": "solid-elite-bbc-micro.ssd",
-      "sha256": "a2e42e698e69b1153271fba9f2d39a5d9d9d08e3e37e715e6bb6c5d62a000946",
+      "sha256": "9cbeb2e5ee86ec6f0a5d0056f66598fe88997b19f449c4b53e0415e5958c2516",
       "journal": {
-        "curious": "533d5cc2989cf32c30d74d2c2558619dfff149de49ada63e28e668a18c16323d",
-        "fair": "9c2064314cfadefeba64995fa6cc59a6a671e45c78806e70105d7a12b085de0b"
+        "curious": "fb11bab8269bc6535ae388baceed5f292d2d5423ece059d52728aeb29d71423b",
+        "fair": "fb8fe49fcd57b5854ece541f215a2189e7de2b05d1765f0db0bd9b1793591bac"
       }
     },
     "flicker": {
@@ -44,22 +44,22 @@
     },
     "solid": {
       "repo": "ebenupton/solid-elite-bbc-master",
-      "commit": "ac16ec3959d69cefad65855798d37333f41dc5a8",
+      "commit": "8f355f29eb7f53b1dddb91a21a598a649bae1a7e",
       "disc": "5-compiled-game-discs/elite-master-sng47.ssd",
-      "sha256": "6f0f076d5d4d7c3c69a435b485aa6b5347d6b5b9637e02ea2126d8b8cffbe5ef",
+      "sha256": "c6206aad2c6d2e9c53c97e05c641dae05fcf99981552083d640bd3f984e9a618",
       "journal": {
-        "curious": "6126e812da8ba073b21f6e12ef9de138cf75c934be65f93d4f61429bff51081c",
-        "fair": "0b26a3a3214c5980cd2efff2f111b813802c49247e632277294799d928950980"
+        "curious": "c684361f70ae5da2af92dae30ea61515445a152d68cd6cf6b2a4aa9a60ecbb94",
+        "fair": "58d7464010d1a183c6168f150549b3be600e103515a7bb4add293a36008ef437"
       }
     },
     "cpc": {
       "repo": "ebenupton/solid-elite-cpc",
-      "commit": "73ea7e46cdc2ef7da740d0842b7305eefc941ab2",
+      "commit": "c2726d4db58755226a1a2556c44d760d0e2e3bd5",
       "disc": "solid-elite-cpc.dsk",
-      "sha256": "3abe51d54dcfa6fe71134a9b52bd9cb56526f158f6b64371658996ad4c2e970d",
+      "sha256": "a999790f566c3aefc2e20f03b5cce812e49604674435cbea51cc15836896a55e",
       "journal": {
-        "curious": "567402c9113ab4f8199301e156e9d90939f3874e4057701aa28fd16c9b3156fe",
-        "fair": "32606b83d11d7f03e9c0de7f7424686688afda1228fadbf9a0d010212affddff"
+        "curious": "d2d6cd9ac930b66141054b16643b32d101d51dd2da079491c0bc110294e580c5",
+        "fair": "9af5b71b890ff99d30b282dd3d95ecc277db726d8c7f0e2ed826d9c4e65a3c0c"
       }
     }
   },

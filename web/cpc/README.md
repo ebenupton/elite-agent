@@ -59,12 +59,13 @@ BBC), both screen buffers' hashes at every iteration (`screens.txt`), and the jo
 `build/native_run`, core_cpc.c built natively, too.
 
 Over 10 game minutes from power on (BITKICK, skew 13, the pinned disc booted as cpca's `BOOT=1` boots it, the player's table
-from the same build), in Curious mode (7,705 main loop iterations, 51,061 key reads: the trade at Lave, the jump to Leesti,
-a fight with a Krait and a Mamba and a missile, the docking, the trade there, the jump to Diso) and in Fair mode (6,935
-iterations, 44,280 key reads), cpc.wasm in Node, `build/native_run` and cpca made the same records, byte for byte:
-`events.txt`, `snaps.bin` (20.6 MB and 18.5 MB) and `screens.txt` identical, and the same journals (Curious `567402c9...`,
-Fair `32606b83...`, pinned). A build's RAM image (below) started as cpca starts it without `BOOT` gave the same: identical
-records over 10 minutes in both modes. The page in headless Chromium (`web/tools/visit.mjs`) makes the pinned Curious journal.
+from the same build), cpc.wasm in Node and cpca make the same records, byte for byte. At c2726d4, the commit pinned now, in
+Curious mode (8,118 main loop iterations, 26,891 key reads: the trade at Lave, the jump to Leesti, a fight with a Krait)
+and in Fair mode (7,760 iterations, 55,860 key reads: the trades at Lave, Leesti and Diso, three jumps, two fights):
+`events.txt`, `snaps.bin` (21.7 MB and 20.7 MB) and `screens.txt` identical, and the same journals (Curious `d2d6cd9a...`,
+Fair `9af5b71b...`, pinned). At 73ea7e4, the first pin, `build/native_run` made the same records too, and a build's RAM
+image (below) started as cpca starts it without `BOOT` gave the same: identical records over 10 minutes in both modes.
+The page in headless Chromium (`web/tools/visit.mjs`) makes the pinned Curious journal.
 
 cpca has to be built without fused multiply-adds (`-ffp-contract=off`, as build-cpca.sh does): WebAssembly has none, and
 arm64's clang fuses the player's floating point by default, so a cpca built by the game's own `emu/buildagent.sh` parts from
