@@ -59,11 +59,11 @@ BBC), both screen buffers' hashes at every iteration (`screens.txt`), and the jo
 `build/native_run`, core_cpc.c built natively, too.
 
 Over 10 game minutes from power on (BITKICK, skew 13, the pinned disc booted as cpca's `BOOT=1` boots it, the player's table
-from the same build), cpc.wasm in Node and cpca make the same records, byte for byte. At c2726d4, the commit pinned now, in
-Curious mode (8,118 main loop iterations, 26,891 key reads: the trade at Lave, the jump to Leesti, a fight with a Krait)
-and in Fair mode (7,760 iterations, 55,860 key reads: the trades at Lave, Leesti and Diso, three jumps, two fights):
-`events.txt`, `snaps.bin` (21.7 MB and 20.7 MB) and `screens.txt` identical, and the same journals (Curious `d2d6cd9a...`,
-Fair `9af5b71b...`, pinned). At 73ea7e4, the first pin, `build/native_run` made the same records too, and a build's RAM
+from the same build), cpc.wasm in Node and cpca make the same records, byte for byte. At a03822e, the commit pinned now, in
+Curious mode (8,254 main loop iterations, 40,019 key reads: the trade at Lave, the jump to Leesti, a fight with a Krait and
+a Fer-de-lance, the docking and the trade there) and in Fair mode (7,760 iterations, 55,860 key reads: the trades at Lave,
+Leesti and Diso, three jumps, two fights): `events.txt`, `snaps.bin` (22.0 MB and 20.7 MB) and `screens.txt` identical,
+and the same journals (Curious `1c6946cd...`, Fair `9af5b71b...`, pinned). At 73ea7e4, the first pin, `build/native_run` made the same records too, and a build's RAM
 image (below) started as cpca starts it without `BOOT` gave the same: identical records over 10 minutes in both modes.
 The page in headless Chromium (`web/tools/visit.mjs`) makes the pinned Curious journal.
 

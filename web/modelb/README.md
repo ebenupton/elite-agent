@@ -65,7 +65,7 @@ without the ADFS: the same three ROMs as this machine, sideways RAM in slots 0-7
   before the interrupt, inside that window; with the ADC's interrupts held off the picture never breaks. On jsbeeb it
   lands just outside. A real Model B could be either.
 - **The fix landed** in the game: Solid Elite for the BBC Micro's 89ec7d3 ("Interrupts: the MOS never sees the rupture's
-  timer when IRQG passes it another"), in b4b51aa and in 9902996, the commit the page now flies. `IRQG` passes such an interrupt on with
+  timer when IRQG passes it another"), in b4b51aa and in 57ce3ad, the commit the page now flies. `IRQG` passes such an interrupt on with
   timer 1 hidden in the MOS's mask for the system VIA (`&0279`), so a timer 1 that fires meanwhile stays pending and is
   taken as the rupture's when the MOS returns. The player carried no workaround for the race, so nothing was dropped here.
 
@@ -78,7 +78,7 @@ without the ADFS: the same three ROMs as this machine, sideways RAM in slots 0-7
 - **Its view and addresses**, as the Electron's ([../electron/README.md](../electron/README.md)): main RAM, with windows of
   sideways RAM at `&3000` up for any variable the port keeps in a bank, read from the bank's slot as the loader recorded it
   (`BANK4`..`BANK7`). [../electron/gen-ev.mjs](../electron/gen-ev.mjs) writes the table from the build's symbols into
-  [../../cplayer/elite_ver_mb.h](../../cplayer/elite_ver_mb.h); at 9902996 every address the player reads is in main RAM,
+  [../../cplayer/elite_ver_mb.h](../../cplayer/elite_ver_mb.h); at 57ce3ad every address the player reads is in main RAM,
   and the windows hold only each program's `TT100`, by which the player recognises the game.
 - **Its keys** are the BBC Micro's own, straight onto the matrix; disc Elite is a keyboard game, so the player flies on keys.
 - **The game is disc Elite** to the player (`ev_disc()`): its commander file is the disc version's, kept apart from the
